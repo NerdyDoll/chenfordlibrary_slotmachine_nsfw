@@ -1,0 +1,560 @@
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarot Card Generator</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root{
+  --sans:'Source Sans 3','Helvetica','Arial',sans-serif;
+  --serif:'Playfair Display','Times New Roman',serif;
+
+  --body-background:#f5f5f5;
+  --post-background:#ffffff;
+  --text-color:#656565;
+  --border-color:#eeeeee;
+
+  --color-one:#dd8bce;
+  --color-two:#5dba8b;
+  --gradient:var(--color-one), var(--color-two);
+}
+
+html, body{
+  margin:0;
+  padding:0;
+  width:100%;
+  background:transparent;
+  color:var(--text-color);
+  font:14px/1.6 var(--sans);
+}
+
+body{
+  overflow-x:hidden;
+}
+
+.generator-wrap{
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:0;
+  background:transparent;
+  border:none;
+}
+
+*{
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* slot machine */
+.slot-section{
+    overflow:hidden;
+}
+ 
+.slot-intro{
+    margin:0 0 20px;
+    font-size:.96rem;
+    line-height:1.75;
+}
+ 
+.slot-machine-wrap{
+    background:var(--post-background);
+    border:1px solid var(--border-color);
+    box-shadow:0 10px 28px rgba(0,0,0,.08);
+    overflow:hidden;
+}
+ 
+.slot-machine-top{
+    display:flex;
+    justify-content:center;
+    padding:18px 18px;
+    border-bottom:1px solid var(--border-color);
+}
+ 
+.slot-machine-button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:160px;
+    padding:12px 18px;
+    border:1px solid var(--border-color);
+    background:var(--post-background);
+    font-family:var(--serif);
+    font-size:1rem;
+    cursor:pointer;
+    transition:.25s ease;
+}
+ 
+.slot-machine-button:hover{
+    color:#fff;
+    border-color:transparent;
+    background-image:linear-gradient(135deg, var(--gradient));
+}
+ 
+.slot-machine-button.is-running{
+    color:#fff;
+    border-color:transparent;
+    background-image:linear-gradient(135deg, var(--gradient));
+}
+ 
+.slot-machine{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    background:linear-gradient(180deg, rgba(221,139,206,.06), rgba(93,186,139,.06));
+}
+ 
+.slot-reel-col{
+    position:relative;
+    min-width:0;
+}
+ 
+.slot-reel-col + .slot-reel-col{
+    border-left:1px solid var(--border-color);
+}
+ 
+.slot-reel-head{
+    padding:12px 10px;
+    text-align:center;
+    border-bottom:1px solid var(--border-color);
+    background:rgba(255,255,255,.7);
+}
+ 
+.slot-reel-head h3{
+    margin:0;
+    font-family:var(--serif);
+    font-size:1rem;
+    line-height:1.1;
+}
+ 
+.slot-reel-head span{
+    display:block;
+    margin-top:4px;
+    font-size:.68rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    opacity:.7;
+}
+ 
+.slot-window{
+    position:relative;
+    height:132px;
+    overflow:hidden;
+    background:linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.78));
+}
+ 
+.slot-window::before,
+.slot-window::after{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    z-index:3;
+    pointer-events:none;
+}
+ 
+.slot-window::before{
+    top:0;
+    height:44px;
+    background:linear-gradient(to bottom, rgba(255,255,255,.97), rgba(255,255,255,.32));
+}
+ 
+.slot-window::after{
+    bottom:0;
+    height:44px;
+    background:linear-gradient(to top, rgba(255,255,255,.97), rgba(255,255,255,.32));
+}
+ 
+.slot-center-line{
+    position:absolute;
+    left:0;
+    right:0;
+    top:44px;
+    height:44px;
+    border-top:1px solid rgba(0,0,0,.09);
+    border-bottom:1px solid rgba(0,0,0,.09);
+    background:rgba(255,255,255,.14);
+    z-index:2;
+    pointer-events:none;
+}
+ 
+.slot-reel{
+    position:absolute;
+    left:0;
+    right:0;
+    top:0;
+    will-change:transform;
+}
+ 
+.slot-item{
+    height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:0 10px;
+    font-size:.92rem;
+    line-height:1.2;
+}
+ 
+.slot-item:nth-child(odd){
+    background:rgba(255,255,255,.35);
+}
+ 
+.slot-reel-footer{
+    padding:12px;
+    border-top:1px solid var(--border-color);
+    background:rgba(255,255,255,.7);
+    display:flex;
+    justify-content:center;
+}
+ 
+.slot-stop-button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:86px;
+    padding:9px 12px;
+    border:1px solid var(--border-color);
+    background:var(--post-background);
+    font-size:.73rem;
+    font-weight:600;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:.25s ease;
+}
+ 
+.slot-stop-button:hover{
+    color:#fff;
+    border-color:transparent;
+    background-image:linear-gradient(135deg, var(--gradient));
+}
+ 
+.slot-stop-button:disabled{
+    opacity:.45;
+    cursor:default;
+    pointer-events:none;
+}
+ 
+.slot-note{
+    margin-top:24px;
+    padding-top:18px;
+    border-top:1px solid var(--border-color);
+    font-size:.86rem;
+    line-height:1.7;
+    opacity:.85;
+}
+
+/* mobile */
+@media screen and (max-width: 420px){
+    .slot-machine{
+        grid-template-columns:1fr;
+    }
+ 
+    .slot-reel-col + .slot-reel-col{
+        border-left:none;
+        border-top:1px solid var(--border-color);
+    }
+}
+</style>
+</head>
+<body>
+    <div class="generator-wrap">
+
+
+        <section class="slot-section">
+            <h2 class="page-title">Smut Prompt Generator</h2>
+ 
+            <div class="slot-intro">
+                Hit start to spin all three reels. They will stop automatically one by one, and the middle row is your winning result.
+            </div>
+        
+            <div class="slot-machine-wrap">
+        
+                <div class="slot-machine-top">
+                    <button type="button" class="slot-machine-button" id="slot-start-btn">
+                        Start Machine
+                    </button>
+                </div>
+        
+                <div class="slot-machine" id="slot-machine">
+        
+                    <div class="slot-reel-col">
+                        <div class="slot-reel-head">
+                            <h3>Reel I</h3>
+                            <span>Kink</span>
+                        </div>
+                        <div class="slot-window">
+                            <div class="slot-center-line"></div>
+                            <div class="slot-reel" data-speed="8">
+                                <div class="slot-item">69</div>
+                                <div class="slot-item">Begging</div>
+                                <div class="slot-item">Biting</div>
+                                <div class="slot-item">Blow Job</div>
+                                <div class="slot-item">Body Worship</div>
+                                <div class="slot-item">Vampire Sex</div>
+                                <div class="slot-item">Daddy Kink</div>
+                                <div class="slot-item">Dirty Talk</div>
+                                <div class="slot-item">Angry Sex</div>
+                                <div class="slot-item">Dry Humping</div>
+                                <div class="slot-item">Oral Sex</div>
+                                <div class="slot-item">Hand Job</div>
+                                <div class="slot-item">Hair Pulling</div>
+                                <div class="slot-item">Choking</div>
+                                <div class="slot-item">BDSM</div>
+                                <div class="slot-item">Lap Dance</div>
+                                <div class="slot-item">Jealousy</div>
+                                <div class="slot-item">Masturbation</div>
+                                <div class="slot-item">Sex Toys</div>
+                                <div class="slot-item">First Time</div>
+                                <div class="slot-item">Tattoes</div>
+                                <div class="slot-item">Phone Sex</div>
+                                <div class="slot-item">Sexting</div>
+                                <div class="slot-item">Rough Sex</div>
+                                <div class="slot-item">Shower Sex</div>
+                                <div class="slot-item">Spanking</div>
+                                <div class="slot-item">Car Sex</div>
+                                <div class="slot-item">Touch Starved</div>
+                                <div class="slot-item">Aftercare</div>
+                                <div class="slot-item">Dildos</div>
+                                <div class="slot-item">Wet Dreams</div>
+                                <div class="slot-item">Sexy Lingerie</div>
+                                <div class="slot-item">Scent Kink</div>
+                                <div class="slot-item">Handcuffs</div>
+                                <div class="slot-item">Hate Sex</div>
+                                <div class="slot-item">Mile-High Club</div>
+                                <div class="slot-item">Power Shift</div>
+                                <div class="slot-item">Orgasm Denial</div>
+                                <div class="slot-item">Teasing</div>
+                                <div class="slot-item">Sexual Favor</div>
+                                <div class="slot-item">Public Sex</div>
+                                <div class="slot-item">Fingering</div>
+                                <div class="slot-item">Dom/Sub</div>
+                                <div class="slot-item">Emotional Sex</div>
+                                <div class="slot-item">Vibrators</div>
+                                <div class="slot-item">First Time</div>
+                                <div class="slot-item">In Uniform</div>
+                                <div class="slot-item">Fuck or Die</div>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <div class="slot-reel-col">
+                        <div class="slot-reel-head">
+                            <h3>Reel II</h3>
+                            <span>Place</span>
+                        </div>
+                        <div class="slot-window">
+                            <div class="slot-center-line"></div>
+                            <div class="slot-reel" data-speed="10">
+                                <div class="slot-item">Evidence Room</div>
+                                <div class="slot-item">Locker Room</div>
+                                <div class="slot-item">Home</div>
+                                <div class="slot-item">Bathroom</div>
+                                <div class="slot-item">Lucy's Apartmant</div>
+                                <div class="slot-item">Bedroom</div>
+                                <div class="slot-item">Beach</div>
+                                <div class="slot-item">Airport</div>
+                                <div class="slot-item">Plane</div>
+                                <div class="slot-item">Kitchen Counter</div>
+                                <div class="slot-item">Train</div>
+                                <div class="slot-item">Couch</div>
+                                <div class="slot-item">Police Station</div>
+                                <div class="slot-item">Forest</div>
+                                <div class="slot-item">Hospital</div>
+                                <div class="slot-item">Hotel</div>
+                                <div class="slot-item">Garden</div>
+                                <div class="slot-item">Stakeout</div>
+                                <div class="slot-item">Elevator</div>
+                                <div class="slot-item">Break Room</div>
+                                <div class="slot-item">Rooftop</div>
+                                <div class="slot-item">Parking Garage</div>
+                                <div class="slot-item">Against the Wall</div>
+                                <div class="slot-item">Desk</div>
+                                <div class="slot-item">Backseat</div>
+                                <div class="slot-item">Public Event</div>
+                                <div class="slot-item">Wedding Reception</div>
+                                <div class="slot-item">Nightclub</div>
+                                <div class="slot-item">Courthouse</div>
+                                <div class="slot-item">College</div>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <div class="slot-reel-col">
+                        <div class="slot-reel-head">
+                            <h3>Reel III</h3>
+                            <span>Relationship Status</span>
+                        </div>
+                        <div class="slot-window">
+                            <div class="slot-center-line"></div>
+                            <div class="slot-reel" data-speed="12">
+                                <div class="slot-item">Dating</div>
+                                <div class="slot-item">Exes</div>
+                                <div class="slot-item">Enemies</div>
+                                <div class="slot-item">Friends</div>
+                                <div class="slot-item">Strangers</div>
+                                <div class="slot-item">Rookie/TO</div>
+                                <div class="slot-item">Married</div>
+                                <div class="slot-item">LIBF & LIGF</div>
+                                <div class="slot-item">Secret Relationship</div>
+                                <div class="slot-item">Undercover</div>
+                                <div class="slot-item">Divorced</div>
+                                <div class="slot-item">Fake Relationship</div>
+                                <div class="slot-item">Blind Date</div>
+                                
+                            </div>
+                        </div>
+                    </div>
+        
+                </div>
+            </div>
+        
+            <div class="slot-note">
+                Spin again for more story ideas!
+            </div>
+        </section>
+
+
+</div>
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="0" height="0" style="display:block">
+    <defs>
+        <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%" gradientTransform="rotate(-45)" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#bdc2e8"></stop>
+            <stop offset="100%" stop-color="#e6dee9"></stop>
+        </linearGradient>
+    </defs>
+</svg>
+
+<script>
+(function () {
+    const ITEM_HEIGHT = 44;
+    const button = document.getElementById("slot-start-btn");
+    const machine = document.getElementById("slot-machine");
+ 
+    if (!button || !machine) return;
+ 
+    const reelColumns = Array.from(machine.querySelectorAll(".slot-reel-col"));
+ 
+    const reels = reelColumns.map((col, index) => {
+        const reel = col.querySelector(".slot-reel");
+        const originalItems = Array.from(reel.querySelectorAll(".slot-item")).map(item => item.textContent.trim());
+        const speed = parseFloat(reel.getAttribute("data-speed")) || (8 + index * 1.5);
+ 
+        return {
+            reel,
+            originalItems,
+            speed,
+            offset: 0,
+            running: false,
+            raf: null,
+            itemCount: originalItems.length,
+            stripHeight: originalItems.length * ITEM_HEIGHT
+        };
+    });
+ 
+    let machineRunning = false;
+ 
+    function buildExtendedStrip(reelObj) {
+        const tripled = reelObj.originalItems.concat(reelObj.originalItems, reelObj.originalItems);
+        reelObj.reel.innerHTML = tripled.map(text => `<div class="slot-item">${text}</div>`).join("");
+        reelObj.itemCount = reelObj.originalItems.length;
+        reelObj.stripHeight = reelObj.itemCount * ITEM_HEIGHT;
+        reelObj.offset = reelObj.stripHeight;
+        reelObj.reel.style.transition = "";
+        reelObj.reel.style.transform = `translateY(${-reelObj.offset}px)`;
+    }
+ 
+    function animateReel(reelObj) {
+        if (!reelObj.running) return;
+ 
+        reelObj.offset += reelObj.speed;
+ 
+        if (reelObj.offset >= reelObj.stripHeight * 2) {
+            reelObj.offset -= reelObj.stripHeight;
+        }
+ 
+        reelObj.reel.style.transform = `translateY(${-reelObj.offset}px)`;
+        reelObj.raf = requestAnimationFrame(() => animateReel(reelObj));
+    }
+ 
+    function smoothStopReel(reelObj, extraRows, done) {
+        reelObj.running = false;
+        cancelAnimationFrame(reelObj.raf);
+ 
+        const currentIndex = Math.round(reelObj.offset / ITEM_HEIGHT);
+        const snappedIndex = currentIndex % reelObj.itemCount;
+ 
+        const finalIndex = reelObj.itemCount + snappedIndex + extraRows;
+        const finalOffset = finalIndex * ITEM_HEIGHT;
+        const overshootOffset = finalOffset + 10;
+ 
+        reelObj.offset = finalOffset;
+ 
+        reelObj.reel.style.transition = "transform .65s cubic-bezier(.18,.8,.24,1)";
+        reelObj.reel.style.transform = `translateY(${-overshootOffset}px)`;
+ 
+        setTimeout(() => {
+            reelObj.reel.style.transition = "transform .28s cubic-bezier(.22,1,.36,1)";
+            reelObj.reel.style.transform = `translateY(${-finalOffset}px)`;
+        }, 650);
+ 
+        setTimeout(() => {
+            reelObj.reel.style.transition = "";
+            if (done) done();
+        }, 930);
+    }
+ 
+    function startMachine() {
+        if (machineRunning) return;
+        machineRunning = true;
+ 
+        button.disabled = true;
+        button.textContent = "Spinning...";
+ 
+        reels.forEach((reelObj) => {
+            cancelAnimationFrame(reelObj.raf);
+            buildExtendedStrip(reelObj);
+            reelObj.running = true;
+            animateReel(reelObj);
+        });
+ 
+        /* random stop timings */
+        const baseDelay = 1200;
+ 
+        const delay1 = baseDelay + Math.random() * 800;
+        const delay2 = delay1 + 400 + Math.random() * 800;
+        const delay3 = delay2 + 400 + Math.random() * 800;
+ 
+        setTimeout(() => {
+            smoothStopReel(reels[0], randomSteps());
+        }, delay1);
+ 
+        setTimeout(() => {
+            smoothStopReel(reels[1], randomSteps());
+        }, delay2);
+ 
+        setTimeout(() => {
+            smoothStopReel(reels[2], randomSteps(), function () {
+                machineRunning = false;
+                button.disabled = false;
+                button.textContent = "Spin Again";
+            });
+        }, delay3);
+    }
+ 
+    function randomSteps() {
+        return 4 + Math.floor(Math.random() * 6); 
+        // between 4 and 9 extra rows → much more variation
+    }
+ 
+    reels.forEach(buildExtendedStrip);
+    button.addEventListener("click", startMachine);
+})();
+</script>
+</body>
+</html>
